@@ -103,6 +103,9 @@ fn register_updater(steam: &Path) -> Res<()> {
     if let Ok(run) = hkcu.open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\Run", winreg::enums::KEY_SET_VALUE) {
         let _ = run.delete_value("WhiteDrakeUpdater");
     }
+    if let Ok(ok) = hkcu.open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", winreg::enums::KEY_SET_VALUE) {
+        let _ = ok.delete_value("WhiteDrakeUpdater");
+    }
     let _ = hkcu.delete_subkey_all(r"Software\Classes\whitedrake-update");
     thread::sleep(Duration::from_secs(1));
     if let Ok(base) = std::env::var("LOCALAPPDATA") {
