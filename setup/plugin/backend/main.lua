@@ -7,10 +7,11 @@ local utils = require("utils")
 function wd_update()
     local exe = millennium.steam_path() .. "\\millennium\\plugins\\whitedrake-updater\\WhiteDrake-Adwaita-Setup.exe"
     local out, status = utils.exec('""' .. exe .. '" --update-once 2>&1"')
-    if out == nil or not string.find(out, "{", 1, true) then
+    local start = out and string.find(out, "{", 1, true)
+    if not start then
         return '{"ok":false,"error":"assistant introuvable (' .. tostring(status) .. ')"}'
     end
-    return string.sub(out, string.find(out, "{", 1, true))
+    return string.sub(out, start)
 end
 
 return {
