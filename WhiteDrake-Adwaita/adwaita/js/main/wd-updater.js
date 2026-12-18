@@ -1,6 +1,6 @@
 // WhiteDrake : notification de mise a jour du theme (en bas a droite dans Steam).
 // Compare la version installee (wd-version.json, ecrit par le setup) au dernier commit GitHub.
-// "Mettre a jour" ouvre whitedrake-update:// -> relance le setup installe dans %LOCALAPPDATA%\WhiteDrake.
+// "Mettre a jour" telecharge le dernier setup (Release GitHub) via le navigateur.
 const REPO = "Wh1teDrake/whitedrake-steam-theme";
 const LOCAL = "https://millennium.host/v1/themes/WhiteDrake-Adwaita/wd-version.json";
 const EVERY = 6 * 3600 * 1000;
@@ -41,8 +41,11 @@ function show(sha, msg) {
     document.head.appendChild(css);
     document.body.appendChild(t);
     t.querySelector(".wd-u-go").onclick = () => {
-        try { SteamClient.System.OpenInSystemBrowser("whitedrake-update://run"); } catch { window.open("whitedrake-update://run"); }
-        t.remove();
+        // Steam bloque les liens non-web : on telecharge le dernier setup via le navigateur, il suffit de l'ouvrir.
+        SteamClient.System.OpenInSystemBrowser(`https://github.com/${REPO}/releases/latest/download/WhiteDrake-Adwaita-Setup.exe`);
+        t.querySelector(".wd-u-msg").textContent = "Le setup se télécharge dans ton navigateur : ouvre-le pour mettre à jour.";
+        t.querySelector(".wd-u-btns").innerHTML = '<button class="wd-u-later">OK</button>';
+        t.querySelector(".wd-u-later").onclick = () => t.remove();
     };
     t.querySelector(".wd-u-later").onclick = () => { localStorage.setItem("wd-update-later", sha); t.remove(); };
 }
