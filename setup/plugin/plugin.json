@@ -1,0 +1,8 @@
+{
+  "name": "whitedrake-updater",
+  "common_name": "WhiteDrake Updater",
+  "description": "Installe les mises a jour du theme WhiteDrake Adwaita quand on clique Mettre a jour. Ne tourne qu'avec Steam.",
+  "version": "1.0.0",
+  "backendType": "lua",
+  "useBackend": true
+}

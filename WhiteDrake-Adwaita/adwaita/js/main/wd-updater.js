@@ -1,10 +1,9 @@
 // WhiteDrake : notification de mise a jour du theme (en bas a droite dans Steam).
 // Compare la version installee (wd-version.json, ecrit par le setup) au dernier commit GitHub.
-// "Mettre a jour" demande a l'assistant local (127.0.0.1:47821) d'installer, puis affiche le dialogue "Restart Required" de Millennium.
+// "Mettre a jour" demande au plugin Millennium whitedrake-updater d'installer, puis affiche le dialogue "Restart Required" de Millennium.
 const REPO = "Wh1teDrake/whitedrake-steam-theme";
 const LOCAL = "https://millennium.host/v1/themes/WhiteDrake-Adwaita/wd-version.json";
 const EVERY = 6 * 3600 * 1000;
-const HELPER = "http://127.0.0.1:47821";
 
 async function check() {
     try {
@@ -45,8 +44,9 @@ function show(sha, msg) {
     t.querySelector(".wd-u-go").onclick = async () => {
         msgEl.textContent = "Installation de la mise à jour..."; btns.style.display = "none";
         try {
-            // assistant WhiteDrake (installe par le setup, lance au demarrage de Windows) : installe le theme tout seul
-            const r = await (await fetch(HELPER + "/update", { method: "POST" })).json();
+            // plugin Millennium "whitedrake-updater" (installe par le setup, ne tourne qu'avec Steam)
+            const raw = await window.opener.Millennium.callServerMethod("whitedrake-updater", "wd_update");
+            const r = typeof raw === "string" ? JSON.parse(raw) : raw;
             if (!r.ok) throw new Error(r.error || "echec");
             // meme dialogue que Millennium ("Restart Required" / "Restart Now") puis rechargement de l'UI comme lui
             const sj = window.opener, api = sj?.MILLENNIUM_API, L = s => sj?.LocalizationManager?.LocalizeString?.(s);

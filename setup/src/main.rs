@@ -2,7 +2,6 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::os::windows::process::CommandExt;
 use std::process::Command;
 use std::time::{Duration, Instant};
 use std::{fs, thread};
@@ -89,32 +88,40 @@ fn install_theme(steam: &Path) -> Res<()> {
     Ok(())
 }
 
-/// Copie le setup dans %LOCALAPPDATA%\WhiteDrake, enregistre le demarrage auto
-/// et lance le mini serveur local (`--updater`) que le theme appelle pour se mettre a jour.
-fn register_updater() -> Res<()> {
-    let base = std::env::var("LOCALAPPDATA")?;
-    let dir = PathBuf::from(base).join("WhiteDrake");
-    fs::create_dir_all(&dir)?;
+const PLUGIN_JSON: &str = include_str!("../plugin/plugin.json");
+const PLUGIN_LUA: &str = include_str!("../plugin/backend/main.lua");
+const PLUGIN_JS: &str = include_str!("../plugin/index.js");
+pub const PLUGIN_ID: &str = "whitedrake-updater";
+
+/// Installe le plugin Millennium "whitedrake-updater" dans Steam\millennium\plugins, avec une copie
+/// du setup a cote : il ne tourne qu'avec Steam et lance `--update-once` quand on clique "Mettre a jour".
+/// Rien au demarrage de Windows, rien en arriere-plan.
+fn register_updater(steam: &Path) -> Res<()> {
+    // ancienne version : arrete l'assistant en fond, retire son demarrage avec Windows et ses fichiers
+    let _ = nocon(Command::new("curl.exe").args(["-s", "-m", "3", "http://127.0.0.1:47821/quit"])).output();
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    if let Ok(run) = hkcu.open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\Run", winreg::enums::KEY_SET_VALUE) {
+        let _ = run.delete_value("WhiteDrakeUpdater");
+    }
+    let _ = hkcu.delete_subkey_all(r"Software\Classes\whitedrake-update");
+    thread::sleep(Duration::from_secs(1));
+    if let Ok(base) = std::env::var("LOCALAPPDATA") {
+        let _ = fs::remove_dir_all(PathBuf::from(base).join("WhiteDrake"));
+    }
+    let plugins = steam.join("millennium").join("plugins");
+    let _ = fs::remove_file(plugins.join(format!("{PLUGIN_ID}.star")));
+    let dir = plugins.join(PLUGIN_ID);
+    fs::create_dir_all(dir.join("backend"))?;
+    fs::create_dir_all(dir.join(".millennium").join("Dist"))?;
+    fs::write(dir.join("plugin.json"), PLUGIN_JSON)?;
+    fs::write(dir.join("backend").join("main.lua"), PLUGIN_LUA)?;
+    fs::write(dir.join(".millennium").join("Dist").join("index.js"), PLUGIN_JS)?;
     let target = dir.join("WhiteDrake-Adwaita-Setup.exe");
     let me = std::env::current_exe()?;
-    // arrete un ancien updater en cours (libere l'exe), erreurs ignorees
-    let _ = nocon(Command::new("curl.exe").args(["-s", "-m", "3", "http://127.0.0.1:47821/quit"])).output();
-    thread::sleep(Duration::from_secs(1));
     if me != target {
         fs::copy(&me, &target)?;
     }
-    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let (run, _) = hkcu.create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run")?;
-    run.set_value("WhiteDrakeUpdater", &format!("\"{}\" --updater", target.display()))?;
-    let _ = hkcu.delete_subkey_all(r"Software\Classes\whitedrake-update");
-    Command::new(&target)
-        .arg("--updater")
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .creation_flags(0x08000000 | 0x00000008)
-        .spawn()?;
-    println!("Mises à jour automatiques activées.");
+    println!("Mises à jour en un clic activées (plugin Millennium, seulement quand Steam tourne).");
     Ok(())
 }
 
@@ -172,6 +179,16 @@ fn configure(steam: &Path) -> Res<()> {
     for (k, v) in defaults {
         mine.entry(k).or_insert_with(|| json!(v));
     }
+    let plugins = child(&mut root, "plugins");
+    let list = plugins.entry("enabledPlugins").or_insert_with(|| json!([]));
+    if !list.is_array() {
+        *list = json!([]);
+    }
+    if let Value::Array(a) = list {
+        if !a.iter().any(|v| v == PLUGIN_ID) {
+            a.push(json!(PLUGIN_ID));
+        }
+    }
     fs::write(&path, serde_json::to_string_pretty(&Value::Object(root))?)?;
     println!("Configuration Millennium écrite.");
     Ok(())
@@ -188,15 +205,15 @@ fn run() -> Res<()> {
     }
     install_theme(&steam)?;
     configure(&steam)?;
-    register_updater()?;
+    register_updater(&steam)?;
     println!("Démarrage de Steam...");
     Command::new("explorer.exe").arg(steam.join("steam.exe")).spawn()?;
     Ok(())
 }
 
 fn main() {
-    if std::env::args().any(|a| a == "--updater") {
-        updater::serve();
+    if std::env::args().any(|a| a == "--update-once") {
+        updater::update_once();
         return;
     }
     match run() {
