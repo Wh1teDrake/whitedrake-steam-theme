@@ -1,9 +1,10 @@
 // WhiteDrake : notification de mise a jour du theme (en bas a droite dans Steam).
 // Compare la version installee (wd-version.json, ecrit par le setup) au dernier commit GitHub.
-// "Mettre a jour" telecharge le dernier setup (Release GitHub) via le navigateur.
+// "Mettre a jour" demande a l'assistant local (127.0.0.1:47821) d'installer, puis propose de redemarrer Steam.
 const REPO = "Wh1teDrake/whitedrake-steam-theme";
 const LOCAL = "https://millennium.host/v1/themes/WhiteDrake-Adwaita/wd-version.json";
 const EVERY = 6 * 3600 * 1000;
+const HELPER = "http://127.0.0.1:47821";
 
 async function check() {
     try {
@@ -40,16 +41,30 @@ function show(sha, msg) {
       #wd-update-toast .wd-u-later{background:#1c1c1c;color:#ddd}`;
     document.head.appendChild(css);
     document.body.appendChild(t);
-    t.querySelector(".wd-u-go").onclick = () => {
-        // Steam bloque les liens non-web : on telecharge le dernier setup via le navigateur, il suffit de l'ouvrir.
-        SteamClient.System.OpenInSystemBrowser(`https://github.com/${REPO}/releases/latest/download/WhiteDrake-Adwaita-Setup.exe`);
-        t.querySelector(".wd-u-msg").textContent = "Le setup se télécharge dans ton navigateur : ouvre-le pour mettre à jour.";
-        t.querySelector(".wd-u-btns").innerHTML = '<button class="wd-u-later">OK</button>';
-        t.querySelector(".wd-u-later").onclick = () => t.remove();
+    const msgEl = t.querySelector(".wd-u-msg"), btns = t.querySelector(".wd-u-btns");
+    t.querySelector(".wd-u-go").onclick = async () => {
+        msgEl.textContent = "Installation de la mise à jour..."; btns.style.display = "none";
+        try {
+            // assistant WhiteDrake (installe par le setup, lance au demarrage de Windows) : installe le theme tout seul
+            const r = await (await fetch(HELPER + "/update", { method: "POST" })).json();
+            if (!r.ok) throw new Error(r.error || "echec");
+            msgEl.textContent = "Mise à jour installée. Redémarre Steam pour l'appliquer.";
+            btns.innerHTML = '<button class="wd-u-go">Redémarrer Steam</button><button class="wd-u-later">Plus tard</button>';
+            btns.style.display = "";
+            btns.querySelector(".wd-u-go").onclick = () => SteamClient.User.StartRestart(false);
+            btns.querySelector(".wd-u-later").onclick = () => t.remove();
+        } catch (e) {
+            // assistant absent : on telecharge le setup via le navigateur
+            SteamClient.System.OpenInSystemBrowser(`https://github.com/${REPO}/releases/latest/download/WhiteDrake-Adwaita-Setup.exe`);
+            msgEl.textContent = "Le setup se télécharge dans ton navigateur : ouvre-le pour mettre à jour.";
+            btns.innerHTML = '<button class="wd-u-later">OK</button>'; btns.style.display = "";
+            btns.querySelector(".wd-u-later").onclick = () => t.remove();
+        }
     };
     t.querySelector(".wd-u-later").onclick = () => { localStorage.setItem("wd-update-later", sha); t.remove(); };
 }
 
-setTimeout(check, 15000);
-setInterval(check, EVERY);
+// uniquement dans la fenetre principale (le script est aussi injecte dans les menus/popups de Steam)
+const isMain = () => document.title === "Steam" && innerWidth > 900 && innerHeight > 500;
+if (isMain()) { setTimeout(check, 15000); setInterval(check, EVERY); }
 window.wdCheckUpdate = check; // test manuel

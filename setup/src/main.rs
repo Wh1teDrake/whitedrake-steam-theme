@@ -1,19 +1,18 @@
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
-use std::io::{self, Cursor};
+use std::io;
 use std::path::{Path, PathBuf};
+use std::os::windows::process::CommandExt;
 use std::process::Command;
 use std::time::{Duration, Instant};
 use std::{fs, thread};
-use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
+use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
-type Res<T> = Result<T, Box<dyn std::error::Error>>;
+mod common;
+mod updater;
 
-const UA: &str = "whitedrake-adwaita-setup";
-const THEME: &str = "WhiteDrake-Adwaita";
-const REPO: &str = "Wh1teDrake/whitedrake-steam-theme";
-const PROTOCOL: &str = "whitedrake-update";
+use common::*;
 
 fn pause() {
     println!("Appuie sur Entrée pour fermer.");
@@ -21,33 +20,8 @@ fn pause() {
     let _ = io::stdin().read_line(&mut s);
 }
 
-fn find_steam() -> Res<PathBuf> {
-    let mut cands: Vec<String> = Vec::new();
-    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    if let Ok(k) = hkcu.open_subkey(r"Software\Valve\Steam") {
-        if let Ok(v) = k.get_value::<String, _>("SteamPath") {
-            cands.push(v);
-        }
-    }
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    if let Ok(k) = hklm.open_subkey(r"SOFTWARE\WOW6432Node\Valve\Steam") {
-        if let Ok(v) = k.get_value::<String, _>("InstallPath") {
-            cands.push(v);
-        }
-    }
-    cands.push(r"C:\Program Files (x86)\Steam".to_string());
-    for c in cands {
-        let p = PathBuf::from(c.replace('/', "\\"));
-        if p.join("steam.exe").is_file() {
-            return Ok(p);
-        }
-    }
-    Err("steam.exe introuvable (Steam est-il installé ?)".into())
-}
-
 fn steam_running() -> bool {
-    Command::new("tasklist")
-        .args(["/FI", "IMAGENAME eq steam.exe", "/NH"])
+    nocon(Command::new("tasklist").args(["/FI", "IMAGENAME eq steam.exe", "/NH"]))
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains("steam.exe"))
         .unwrap_or(false)
@@ -67,50 +41,10 @@ fn close_steam(steam: &Path) -> Res<()> {
     if steam_running() {
         println!("Steam ne répond pas, arrêt forcé.");
         for exe in ["steam.exe", "steamwebhelper.exe"] {
-            Command::new("taskkill").args(["/F", "/IM", exe]).output()?;
+            nocon(Command::new("taskkill").args(["/F", "/IM", exe])).output()?;
         }
     }
     thread::sleep(Duration::from_secs(2));
-    Ok(())
-}
-
-fn download(url: &str) -> Res<Vec<u8>> {
-    // curl.exe est fourni avec Windows 10/11 (TLS via Schannel).
-    let out = Command::new("curl.exe")
-        .args(["-L", "-sS", "-f", "-A", UA, url])
-        .output()?;
-    if !out.status.success() {
-        return Err(format!("téléchargement échoué : {}", String::from_utf8_lossy(&out.stderr).trim()).into());
-    }
-    Ok(out.stdout)
-}
-
-/// Extrait le zip dans `dest`. Si `prefix` est donné, seuls les fichiers sous ce dossier sont extraits.
-fn extract(data: &[u8], dest: &Path, prefix: Option<&str>) -> Res<()> {
-    let mut zip = zip::ZipArchive::new(Cursor::new(data))?;
-    for i in 0..zip.len() {
-        let mut f = zip.by_index(i)?;
-        let Some(name) = f.enclosed_name() else { continue };
-        let rel = match prefix {
-            Some(p) => match name.strip_prefix(p) {
-                Ok(r) => r.to_path_buf(),
-                Err(_) => continue,
-            },
-            None => name,
-        };
-        if rel.as_os_str().is_empty() {
-            continue;
-        }
-        let out = dest.join(rel);
-        if f.is_dir() {
-            fs::create_dir_all(&out)?;
-        } else {
-            if let Some(parent) = out.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            io::copy(&mut f, &mut fs::File::create(&out)?)?;
-        }
-    }
     Ok(())
 }
 
@@ -145,66 +79,39 @@ fn install_millennium(steam: &Path) -> Res<()> {
     Ok(())
 }
 
-/// Dernier commit de la branche main (sert de numero de version du theme).
-fn latest_commit() -> Res<(String, String)> {
-    let c: Value = serde_json::from_slice(&download(&format!(
-        "https://api.github.com/repos/{REPO}/commits/main"
-    ))?)?;
-    let sha = c["sha"].as_str().ok_or("commit introuvable sur GitHub")?.to_string();
-    let msg = c["commit"]["message"].as_str().unwrap_or("").lines().next().unwrap_or("").to_string();
-    Ok((sha, msg))
+fn install_theme(steam: &Path) -> Res<()> {
+    println!("Recherche de la dernière version...");
+    let (sha, msg) = latest_commit()?;
+    println!("Version {} : {}", &sha[..7], msg);
+    println!("Téléchargement du thème...");
+    install_theme_at(steam, &sha, &msg)?;
+    println!("Thème installé.");
+    Ok(())
 }
 
-/// Copie le setup dans %LOCALAPPDATA%\WhiteDrake et enregistre le lien whitedrake-update://
-/// (la notification de mise a jour dans Steam l'ouvre pour relancer ce setup).
+/// Copie le setup dans %LOCALAPPDATA%\WhiteDrake, enregistre le demarrage auto
+/// et lance le mini serveur local (`--updater`) que le theme appelle pour se mettre a jour.
 fn register_updater() -> Res<()> {
     let base = std::env::var("LOCALAPPDATA")?;
     let dir = PathBuf::from(base).join("WhiteDrake");
     fs::create_dir_all(&dir)?;
     let target = dir.join("WhiteDrake-Adwaita-Setup.exe");
     let me = std::env::current_exe()?;
+    // arrete un ancien updater en cours (libere l'exe), erreurs ignorees
+    let _ = nocon(Command::new("curl.exe").args(["-s", "-m", "3", "http://127.0.0.1:47821/quit"])).output();
+    thread::sleep(Duration::from_secs(1));
     if me != target {
         fs::copy(&me, &target)?;
     }
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let (k, _) = hkcu.create_subkey(format!(r"Software\Classes\{PROTOCOL}"))?;
-    k.set_value("", &"URL:WhiteDrake Adwaita Update")?;
-    k.set_value("URL Protocol", &"")?;
-    let (cmd, _) = k.create_subkey(r"shell\open\command")?;
-    cmd.set_value("", &format!("\"{}\" --update", target.display()))?;
+    let (run, _) = hkcu.create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run")?;
+    run.set_value("WhiteDrakeUpdater", &format!("\"{}\" --updater", target.display()))?;
+    let _ = hkcu.delete_subkey_all(r"Software\Classes\whitedrake-update");
+    Command::new(&target)
+        .arg("--updater")
+        .creation_flags(0x08000000 | 0x00000008)
+        .spawn()?;
     println!("Mises à jour automatiques activées.");
-    Ok(())
-}
-
-fn install_theme(steam: &Path) -> Res<()> {
-    println!("Recherche de la dernière version...");
-    let (sha, msg) = latest_commit()?;
-    println!("Version {} : {}", &sha[..7], msg);
-    println!("Téléchargement du thème...");
-    let zip = download(&format!("https://github.com/{REPO}/archive/{sha}.zip"))?;
-    let prefix = format!("whitedrake-steam-theme-{sha}/{THEME}");
-    let dir = steam.join("millennium").join("themes").join(THEME);
-    if dir.exists() {
-        // on vide l'ancien theme, mais on garde les sauvegardes locales (_backup_*)
-        for e in fs::read_dir(&dir)? {
-            let e = e?;
-            if e.file_name().to_string_lossy().starts_with("_backup") {
-                continue;
-            }
-            if e.file_type()?.is_dir() {
-                fs::remove_dir_all(e.path())?;
-            } else {
-                fs::remove_file(e.path())?;
-            }
-        }
-    }
-    fs::create_dir_all(&dir)?;
-    extract(&zip, &dir, Some(&prefix))?;
-    fs::write(
-        dir.join("wd-version.json"),
-        serde_json::to_string_pretty(&json!({ "commit": sha, "message": msg }))?,
-    )?;
-    println!("Thème installé.");
     Ok(())
 }
 
@@ -285,6 +192,10 @@ fn run() -> Res<()> {
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "--updater") {
+        updater::serve();
+        return;
+    }
     match run() {
         Ok(()) => {
             println!("Installation finished!");
