@@ -573,6 +573,18 @@
                 }
             }
         },
+        "Jaquettes": {
+            "description": "Taille des jaquettes de la Library : grandes et arrondies (comme Adwaita 3.17) ou petites (Steam actuel)",
+            "tab": "Extras",
+            "section": "WhiteDrake",
+            "default": "Grandes (Adwaita 3.17)",
+            "values": {
+                "Grandes (Adwaita 3.17)": {
+                    "TargetCss": { "affects": [".*"], "src": "adwaita/extras/whitedrake/WhiteDrake-Jaquettes-Grandes.css" }
+                },
+                "Petites (actuelles)": {}
+            }
+        },
         "Interface": {
             "description": "Adwaita complet / Adwaita mais page de jeu Steam de base / tout Steam de base (en noir)",
             "tab": "Extras",

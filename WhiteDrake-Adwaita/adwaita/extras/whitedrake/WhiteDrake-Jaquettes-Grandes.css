@@ -1,0 +1,8 @@
+/*
+ * WhiteDrake : jaquettes de la Library en grand, comme Adwaita 3.17 sur un ecran a forte mise a l'echelle
+ * (6 colonnes en 1440p, grands espaces, coins arrondis). Le zoom fait recalculer a Steam moins de colonnes.
+ * Classes Steam (dec. 2026) : grille = .QzNIceCdOwI-, carte = ._8yMpZzQWXLQ-
+ */
+:root { --wd-grid-zoom: 1.55; }
+body.DesktopUI .QzNIceCdOwI- { zoom: var(--wd-grid-zoom) !important; }
+body.DesktopUI .QzNIceCdOwI- ._8yMpZzQWXLQ- { border-radius: 10px !important; overflow: hidden !important; }

@@ -10,6 +10,7 @@ Thème Steam noir OLED basé sur [Adwaita for Steam](https://github.com/tkashkin
   - `Adwaita complet`
   - `Adwaita + page de jeu Steam` : l'interface Adwaita, mais la page des jeux de Steam de base, en noir
   - `Steam de base (noir)`
+- **Jaquettes** : grandes et arrondies comme Adwaita 3.17 (6 par ligne en 1440p), ou petites (Steam actuel).
 - **Volet de jeux au survol** : la liste des jeux se cache, la grille prend toute la largeur, et le volet s'ouvre quand la souris touche le bord gauche (même en plein écran).
 - **Correctifs** : clics du header dans le menu Millennium, bande noire vide à droite des pages de jeu, What's New caché, icônes superposées à côté de Play.
 - **Pas de mise à jour automatique** : le bloc `github` est retiré de `skin.json`, pour que Millennium n'écrase pas les modifs.

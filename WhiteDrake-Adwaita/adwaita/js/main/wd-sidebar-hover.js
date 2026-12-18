@@ -3,7 +3,7 @@
 //   (fenetre maximisee : le pixel x=0 de l'ecran n'est pas dans Steam -> l'ancien survol CSS se perdait)
 // - reste ouvert tant que la souris est dans le volet (+ marge), ou qu'un champ du volet a le focus
 // - se ferme apres CLOSE_DELAY ms quand la souris revient dans la grille
-const EDGE = 14, MARGIN = 40, CLOSE_DELAY = 260;
+const EDGE = 14, MARGIN = 0, CLOSE_DELAY = 90;
 const on = () => getComputedStyle(document.documentElement).getPropertyValue("--wd-sidebar-hover").trim() === "1";
 const width = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--wd-sidebar-width")) || 320;
 let open = false, timer = 0;

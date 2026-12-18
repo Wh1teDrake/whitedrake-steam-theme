@@ -219,6 +219,7 @@ fn configure(steam: &Path) -> Res<()> {
         ("Window controls layout", "Windows"),
         ("Rounded corners", "yes"),
         ("Square icons in game details", "yes"),
+        ("Jaquettes", "Grandes (Adwaita 3.17)"),
     ];
     for (k, v) in defaults {
         mine.entry(k).or_insert_with(|| json!(v));
