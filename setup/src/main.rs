@@ -109,6 +109,9 @@ fn register_updater() -> Res<()> {
     let _ = hkcu.delete_subkey_all(r"Software\Classes\whitedrake-update");
     Command::new(&target)
         .arg("--updater")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
         .creation_flags(0x08000000 | 0x00000008)
         .spawn()?;
     println!("Mises à jour automatiques activées.");
