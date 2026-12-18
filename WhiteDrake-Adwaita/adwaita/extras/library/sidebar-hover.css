@@ -17,8 +17,8 @@ body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB
 
 body.DesktopUI div.library_Container_3xRRJ > div.library_LeftListSizableContainer_9sPoV:hover,
 body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB:hover,
-body.DesktopUI div.library_Container_3xRRJ > div.library_LeftListSizableContainer_9sPoV:-wd-nohas(:focus-visible),
-body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB:-wd-nohas(:focus-visible)
+body.DesktopUI div.library_Container_3xRRJ > div.library_LeftListSizableContainer_9sPoV.wd-nohas,
+body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB.wd-nohas
 {
 	left: 0 !important;
 	opacity: 1 !important;
@@ -42,8 +42,8 @@ body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB::after
 
 body.DesktopUI div.library_Container_3xRRJ > div.library_LeftListSizableContainer_9sPoV:hover::after,
 body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB:hover::after,
-body.DesktopUI div.library_Container_3xRRJ > div.library_LeftListSizableContainer_9sPoV:-wd-nohas(:focus-visible)::after,
-body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB:-wd-nohas(:focus-visible)::after
+body.DesktopUI div.library_Container_3xRRJ > div.library_LeftListSizableContainer_9sPoV.wd-nohas::after,
+body.DesktopUI div._3xRRJfD2xy95i9NhJxLTp0 > div._9sPoVBFyE_vE87mnZJ5aB.wd-nohas::after
 {
 	opacity: 1 !important;
 }

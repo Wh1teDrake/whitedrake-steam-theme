@@ -1,4 +1,4 @@
-# WhiteDrake Steam Theme
+# WhiteDrake Adwaita (thème Steam)
 
 Thème Steam noir OLED basé sur [Adwaita for Steam](https://github.com/tkashkin/Adwaita-for-Steam) (tkashkin, GPL-3.0), pour [Millennium](https://steambrew.app).
 
@@ -10,6 +10,7 @@ Thème Steam noir OLED basé sur [Adwaita for Steam](https://github.com/tkashkin
   - `Adwaita complet`
   - `Adwaita + page de jeu Steam` : l'interface Adwaita, mais la page des jeux de Steam de base, en noir
   - `Steam de base (noir)`
+- **Volet de jeux au survol** : la liste des jeux se cache, la grille prend toute la largeur, et le volet s'ouvre quand la souris touche le bord gauche (même en plein écran).
 - **Correctifs** : clics du header dans le menu Millennium, bande noire vide à droite des pages de jeu, What's New caché, icônes superposées à côté de Play.
 - **Pas de mise à jour automatique** : le bloc `github` est retiré de `skin.json`, pour que Millennium n'écrase pas les modifs.
 
@@ -23,8 +24,12 @@ Thème Steam noir OLED basé sur [Adwaita for Steam](https://github.com/tkashkin
 
 ## Si Steam change ses classes (du bleu revient)
 
-Scripts dans `Adwaita-for-Steam/adwaita/extras/whitedrake/tools` (Node.js, avec le debug CEF de Steam actif) : `collect.mjs`, `gen.mjs`, `nohas.mjs`. Voir `LISEZMOI.txt`.
+Scripts dans `WhiteDrake-Adwaita/adwaita/extras/whitedrake/tools` (Node.js, avec le debug CEF de Steam actif) : `collect.mjs`, `gen.mjs`, `nohas.mjs`. Voir `LISEZMOI.txt`.
 
 ## Licence
 
-GPL-3.0, comme Adwaita for Steam (voir `Adwaita-for-Steam/LICENSE`).
+GPL-3.0, comme Adwaita for Steam (voir `WhiteDrake-Adwaita/LICENSE`).
+
+## Le setup (Rust)
+
+Code dans `setup/` : `cargo build --release` → `setup/target/release/WhiteDrake-Adwaita-Setup.exe`.

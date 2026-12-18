@@ -40,11 +40,11 @@ html.client_chat_frame
         {
             background-image: var(--adw-icon-macos-window-close) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.closeButton
+        &.wd-nohas .title-area-icon.closeButton
         {
             background-image: var(--adw-icon-macos-window-close-hover) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.closeButton:active
+        &.wd-nohas .title-area-icon.closeButton:active
         {
             background-image: var(--adw-icon-macos-window-close-active) !important;
         }
@@ -53,11 +53,11 @@ html.client_chat_frame
         {
             background-image: var(--adw-icon-macos-window-minimize) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.minimizeButton
+        &.wd-nohas .title-area-icon.minimizeButton
         {
             background-image: var(--adw-icon-macos-window-minimize-hover) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.minimizeButton:active
+        &.wd-nohas .title-area-icon.minimizeButton:active
         {
             background-image: var(--adw-icon-macos-window-minimize-active) !important;
         }
@@ -66,11 +66,11 @@ html.client_chat_frame
         {
             background-image: var(--adw-icon-macos-window-maximize) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.maximizeButton
+        &.wd-nohas .title-area-icon.maximizeButton
         {
             background-image: var(--adw-icon-macos-window-maximize-hover) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.maximizeButton:active
+        &.wd-nohas .title-area-icon.maximizeButton:active
         {
             background-image: var(--adw-icon-macos-window-maximize-active) !important;
         }
@@ -79,11 +79,11 @@ html.client_chat_frame
         {
             background-image: var(--adw-icon-macos-window-restore) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.restoreButton
+        &.wd-nohas .title-area-icon.restoreButton
         {
             background-image: var(--adw-icon-macos-window-restore-hover) !important;
         }
-        &:-wd-nohas(.title-area-icon:hover) .title-area-icon.restoreButton:active
+        &.wd-nohas .title-area-icon.restoreButton:active
         {
             background-image: var(--adw-icon-macos-window-restore-active) !important;
         }

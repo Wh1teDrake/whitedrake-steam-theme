@@ -1,5 +1,5 @@
 {
-    "name": "Adwaita",
+    "name": "WhiteDrake Adwaita",
     "author": "tkashkin",
     "description": "A skin to make Steam look more like a native GNOME app",
     "version": "4.5",
@@ -558,6 +558,18 @@
                         ],
                         "src": "adwaita/extras/store/show-url.css"
                     }
+                }
+            }
+        },
+        "Volet de jeux au survol": {
+            "description": "Library : la liste des jeux se cache et s'ouvre quand la souris touche le bord gauche (marche aussi en plein ecran)",
+            "tab": "Extras",
+            "section": "WhiteDrake",
+            "default": "yes",
+            "values": {
+                "no": {},
+                "yes": {
+                    "TargetCss": { "affects": [".*"], "src": "adwaita/extras/whitedrake/WhiteDrake-SidebarHover.css" }
                 }
             }
         },

@@ -7,3 +7,4 @@ const config = configModule?.default ?? null;
 document.body.classList.add("adw-injected");
 
 import("./sidebar-toggle.js");
+import("./wd-sidebar-hover.js");

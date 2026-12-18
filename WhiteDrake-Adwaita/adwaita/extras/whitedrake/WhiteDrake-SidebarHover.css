@@ -1,0 +1,39 @@
+/*
+ * WhiteDrake : volet de jeux au survol (Library)
+ * La liste des jeux est cachee, la grille prend toute la largeur.
+ * Le volet s'ouvre quand la souris touche le bord gauche (ou sort de Steam par la gauche),
+ * et se ferme quand elle revient dans la grille. Gere par js/main/wd-sidebar-hover.js
+ */
+:root { --wd-sidebar-hover: 1; --wd-sidebar-width: 320px; }
+
+body.DesktopUI div._9sPoVBFyE_vE87mnZJ5aB
+{
+    min-width: var(--wd-sidebar-width) !important;
+    max-width: var(--wd-sidebar-width) !important;
+    position: absolute !important;
+    top: 46px !important;
+    bottom: 0 !important;
+    left: calc(-1 * var(--wd-sidebar-width) - 2px) !important;
+    z-index: 20 !important;
+    transform: none !important;
+    transition: left 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms !important;
+    background: #000 !important;
+    border-right: 1px solid #1f1f1f !important;
+    box-shadow: none !important;
+}
+body.DesktopUI.wd-sb-open div._9sPoVBFyE_vE87mnZJ5aB
+{
+    left: 0 !important;
+    box-shadow: 16px 0 40px rgba(0, 0, 0, .65) !important;
+}
+/* fine zone visible au bord gauche pour reperer le volet */
+body.DesktopUI div[class*="LibraryDisplaySize"]::before
+{
+    content: "" !important; position: absolute !important; z-index: 19 !important;
+    top: 46px; bottom: 0; left: 0; width: 3px;
+    background: linear-gradient(to right, rgba(255,255,255,.10), transparent) !important;
+    pointer-events: none !important;
+}
+/* le bouton "replier la liste" d'Adwaita ne sert plus dans ce mode */
+body.DesktopUI.wd-sb-hover-on input.adw-sidebar-toggle,
+body.DesktopUI.wd-sb-hover-on label.adw-sidebar-scrim { display: none !important; }
