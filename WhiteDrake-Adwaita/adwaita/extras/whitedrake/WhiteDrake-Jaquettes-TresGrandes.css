@@ -1,0 +1,3 @@
+/* WhiteDrake : jaquettes tres grandes (6 colonnes en 1440p) */
+@import url("WhiteDrake-Jaquettes-Grandes.css");
+:root { --wd-grid-zoom: 1.55 !important; }
