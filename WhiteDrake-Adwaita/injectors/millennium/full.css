@@ -3,3 +3,6 @@
 
 /* SFP does not support configurable options, set Adwaita window controls as defaults */
 @import "sfp-defaults.css";
+
+/* WhiteDrake : Options de lancement multilignes (reprises d Adwaita 5.0) */
+@import "../../adwaita/extras/whitedrake/WhiteDrake-V5.css";

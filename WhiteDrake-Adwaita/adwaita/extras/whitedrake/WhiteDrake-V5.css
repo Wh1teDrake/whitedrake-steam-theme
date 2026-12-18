@@ -1,0 +1,51 @@
+/* WhiteDrake : CSS du champ "Options de lancement" multiligne, repris d'Adwaita 5.0
+   (tkashkin/Adwaita-for-Steam, GPL-3.0). Script : js/main/wd-v5.js */
+
+/* Options de lancement sur plusieurs lignes ---------- */
+body.DesktopUI div.mORFK1ZCuIg- div.DialogInput_Wrapper
+{
+    input.DialogInput[hidden]
+    {
+        display: none !important;
+    }
+
+    textarea.adw-launch-options
+    {
+        display: block;
+        width: 100%;
+        field-sizing: content;
+        max-height: 12lh;
+        overflow-y: auto;
+        resize: none !important;
+        background-color: var(--adw-card-bg) !important;
+        color: var(--adw-card-fg) !important;
+        border-radius: var(--adw-card-radius) !important;
+        box-shadow: var(--adw-card-shadow), var(--adw-card-outline-last) !important;
+        border: none !important;
+        min-height: max(var(--adw-row-height), calc(1lh + 8px)) !important;
+        box-sizing: border-box !important;
+        padding: max(4px, calc((var(--adw-row-height) - 1lh) / 2)) 12px !important;
+        font-family: var(--adw-text-font-monospace) !important;
+        font-size: var(--adw-text-row-title-size) !important;
+        font-weight: var(--adw-text-row-title-weight) !important;
+        line-height: 1.5 !important;
+        letter-spacing: normal !important;
+        text-transform: none !important;
+        outline: 0 solid transparent !important;
+        outline-offset: 5px !important;
+        transition: var(--adw-button-transition), var(--adw-focus-transition) !important;
+
+        &::selection
+        {
+            color: var(--adw-accent-fg) !important;
+            background: var(--adw-accent-bg) !important;
+        }
+
+        &:focus
+        {
+            outline-color: color-mix(in srgb, var(--adw-accent) var(--adw-focus-border-opacity), transparent) !important;
+            outline-width: 2px !important;
+            outline-offset: -1px !important;
+        }
+    }
+}
