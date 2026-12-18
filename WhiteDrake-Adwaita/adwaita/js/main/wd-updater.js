@@ -1,6 +1,6 @@
 // WhiteDrake : notification de mise a jour du theme (en bas a droite dans Steam).
 // Compare la version installee (wd-version.json, ecrit par le setup) au dernier commit GitHub.
-// "Mettre a jour" demande a l'assistant local (127.0.0.1:47821) d'installer, puis propose de redemarrer Steam.
+// "Mettre a jour" demande a l'assistant local (127.0.0.1:47821) d'installer, puis affiche le dialogue "Restart Required" de Millennium.
 const REPO = "Wh1teDrake/whitedrake-steam-theme";
 const LOCAL = "https://millennium.host/v1/themes/WhiteDrake-Adwaita/wd-version.json";
 const EVERY = 6 * 3600 * 1000;
@@ -48,10 +48,22 @@ function show(sha, msg) {
             // assistant WhiteDrake (installe par le setup, lance au demarrage de Windows) : installe le theme tout seul
             const r = await (await fetch(HELPER + "/update", { method: "POST" })).json();
             if (!r.ok) throw new Error(r.error || "echec");
+            // meme dialogue que Millennium ("Restart Required" / "Restart Now") puis rechargement de l'UI comme lui
+            const sj = window.opener, api = sj?.MILLENNIUM_API, L = s => sj?.LocalizationManager?.LocalizeString?.(s);
+            if (api?.showModal && api?.ConfirmModal && sj.SP_REACT) {
+                t.remove();
+                api.showModal(sj.SP_REACT.createElement(api.ConfirmModal, {
+                    strTitle: L("#Settings_RestartRequired_Title"),
+                    strDescription: "WhiteDrake Adwaita : " + (msg || "nouvelle version installée.") + "\n" + L("#Settings_RestartRequired_Description"),
+                    strOKButtonText: L("#Settings_RestartNow_ButtonText"),
+                    onOK: () => SteamClient.Browser.RestartJSContext(),
+                }), sj.PLUGIN_LIST?.core?.mainWindow, { bNeverPopOut: false });
+                return;
+            }
             msgEl.textContent = "Mise à jour installée. Redémarre Steam pour l'appliquer.";
             btns.innerHTML = '<button class="wd-u-go">Redémarrer Steam</button><button class="wd-u-later">Plus tard</button>';
             btns.style.display = "";
-            btns.querySelector(".wd-u-go").onclick = () => SteamClient.User.StartRestart(false);
+            btns.querySelector(".wd-u-go").onclick = () => SteamClient.Browser.RestartJSContext();
             btns.querySelector(".wd-u-later").onclick = () => t.remove();
         } catch (e) {
             // assistant absent : on telecharge le setup via le navigateur
