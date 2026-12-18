@@ -582,8 +582,8 @@
                 "Grandes (Adwaita 3.17)": {
                     "TargetCss": { "affects": [".*"], "src": "adwaita/extras/whitedrake/WhiteDrake-Jaquettes-Grandes.css" }
                 },
-                "Tres grandes": {
-                    "TargetCss": { "affects": [".*"], "src": "adwaita/extras/whitedrake/WhiteDrake-Jaquettes-TresGrandes.css" }
+                "Moyennes": {
+                    "TargetCss": { "affects": [".*"], "src": "adwaita/extras/whitedrake/WhiteDrake-Jaquettes-Moyennes.css" }
                 },
                 "Petites (actuelles)": {}
             }

@@ -1,0 +1,3 @@
+/* WhiteDrake : jaquettes moyennes (8 colonnes en 1440p) */
+@import url("WhiteDrake-Jaquettes-Grandes.css");
+:root { --wd-grid-zoom: 1.2 !important; }
