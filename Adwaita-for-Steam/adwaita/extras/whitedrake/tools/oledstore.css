@@ -1,0 +1,58 @@
+
+body.v6, body.v7,
+.responsive_page_frame, .responsive_page_content, .responsive_page_template_content,
+.page_content_ctn, .home_page_body_ctn, .home_page_content, .home_tab_bg_ctn,
+#store_header, #global_header, .store_nav_bg, .store_nav, #footer, #footer_spacer, .home_ctn,
+.home_deck_section, .ctn_background, .deep_dive_key_tags, .tab_content_ctn, .tab_preview,
+.home_tabs_row, .tab_row_item, .home_tab_bg_ctn, .home_ctn.tab_container,
+.store_main_capsule .info, .home_area_spotlight .spotlight_content, .carousel_container .arrow,
+.special_offers_ctn, .home_category_ctn, .home_page_gutter_block, .gutter_header,
+.store_capsule .discount_block, .search_suggest, #search_suggestion_contents,
+[class*="WidgetHeaderCtn"], [id^="searchSuggestions"], #store_nav_area .store_nav .tab,
+.newmodal, .newmodal_content_border, .newmodal_header_border, .newmodal_content
+{
+    background-color: #000 !important;
+    background-image: none !important;
+}
+.tab_row_item, .tab_preview, .deep_dive_tag, .home_tabs_row_ctn,
+.store_main_capsule .info, .home_deck_section, [class*="WidgetHeaderCtn"]
+{ box-shadow: none !important; }
+.tab_row_item { border-bottom: 1px solid #1a1a1a !important; }
+.tab_row_item:hover, .tab_row_item.focus, .tab_preview.focus { background-color: #111 !important; }
+.deep_dive_tag, .btnv6_white_transparent { background: #111 !important; }
+#footer, #footer a { background: #000 !important; }
+.store_main_capsule, .store_main_capsule .info { border: 1px solid #1a1a1a; }
+.home_gift_card_link { background: #111 !important; }
+/* scrollbar */
+::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: #000 !important; }
+::-webkit-scrollbar-thumb { background: #2a2a2a !important; border: 2px solid #000; border-radius: 8px; }
+
+/* higher specificity + Steam React (hashed) blocks - hashes may change after Steam updates */
+html body .tab_row_item, html body .home_tabs_content .tab_row_item { background: #000 !important; }
+html body .tab_row_item:hover, html body .tab_row_item.focus { background: #111 !important; }
+html body [class*="XLbP8xOkCYw-"],               /* store nav bar */
+html body [class*="maxz19gKOQc-"],               /* Discounts & Events cards */
+html body [class*="q6mo6TFfdDs-"],               /* blue widget headers */
+html body [class*="tyZYjXnErOU-"],
+html body [class*="O2jUvAs3OiU-"],               /* search suggestions popup */
+html body [class*="QHiQcR8jG10-"]
+{ background: #000 !important; box-shadow: none !important; }
+html body [class*="maxz19gKOQc-"], html body [class*="tyZYjXnErOU-"] { border: 1px solid #1a1a1a !important; }
+html body [class*="JhiIqI-S0Js-"], html body [class*="Tx-rbJxeMFs-"] { background: #111 !important; }
+html body [class*="QHiQcR8jG10-"]:hover { background: #111 !important; }
+/* blue accent buttons -> black */
+html body [class*="znS2DqGQQHM-"], html body .btn_blue_steamui, html body .btnv6_blue_hoverfade,
+html body .btn_green_steamui, html body .btnv6_lightblue_blue
+{ background: #111 !important; color: #fff !important; border: 1px solid #333 !important; }
+
+/* round 2: Discounts & Events frame, calendar, tags, hover tooltip */
+html body [class*="_5w6AlYMyKXw-"]::before { background: none !important; }
+html body [class*="_5w6AlYMyKXw-"] { background: #000 !important; border: 1px solid #1a1a1a !important; border-radius: 4px; }
+html body .home_discount_games_ctn, html body #dlc_tier, html body .creator_capsule_ctn,
+html body .home_page_content .home_discount_games_ctn { background: #000 !important; background-image: none !important; }
+html body [class*="rsPEubiF9HI-"] { background: #111 !important; }
+html body .tags > span, html body .tags > a, html body .app_tag, html body .deep_dive_tag { background: #111 !important; color: #ccc !important; }
+html body .game_hover_box, html body .hover_box, html body .hover_arrow_left, html body .hover_arrow_right,
+html body .game_hover .content, html body .hover_body { background: #000 !important; background-image: none !important; }
+html body .game_hover_box { border: 1px solid #2a2a2a !important; box-shadow: none !important; }
+html body .hover_tag_row .app_tag { background: #111 !important; color: #ccc !important; }

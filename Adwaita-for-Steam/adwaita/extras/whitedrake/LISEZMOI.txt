@@ -1,0 +1,31 @@
+WhiteDrake - mod perso pour Adwaita-for-Steam (Millennium)
+
+Fichiers :
+  WhiteDrake-OLED.css  -> client Steam en noir pur + fix des clics dans le menu Millennium.
+                          Importe WhiteDrake-Web.css (1re ligne).
+  WhiteDrake-Web.css   -> Store, Community, Market, profils, Hardware : fonds noirs, bleus -> gris
+                          (pouces des avis et rarete des objets du Market gardes en couleur).
+  skin.json            -> copie du skin.json du theme (option "WhiteDrake OLED").
+
+Option : Millennium > Adwaita > Extras > WhiteDrake > "WhiteDrake OLED" = yes
+
+NE PAS ajouter de "Patches" vers des URL https:// dans skin.json : Millennium 3.7 a plante au demarrage
+le 18/12/2026 apres cet ajout.
+
+Si une mise a jour du theme efface le mod :
+  1. Copier WhiteDrake-OLED.css et WhiteDrake-Web.css dans
+     C:\Program Files (x86)\Steam\millennium\themes\Adwaita-for-Steam\adwaita\extras\whitedrake\
+  2. Copier skin.json dans C:\Program Files (x86)\Steam\millennium\themes\Adwaita-for-Steam\
+  3. Redemarrer Steam.
+
+Si du bleu revient apres une MAJ de Steam (Valve change ses classes) :
+  Steam lance (debug CEF port 8080 deja actif), dans le dossier tools :
+    node collect.mjs <urls des pages>   puis   node gen.mjs   puis   sh build.sh
+  Retouches a la main : tools/manual.css
+
+Sauvegardes : ..\..\..\_backup_claude\2026-12-18\
+
+PERFORMANCE (18/12/2026) : les 100 selecteurs ":has(...)" d'Adwaita faisaient laguer l'ouverture des jeux
+(16,8 s de calcul de style pour 8 jeux -> 0,29 s apres). Ils sont remplaces par ".wd-nohas" (ne matche jamais).
+Si Adwaita est mis a jour (il remet ses :has) : node tools\nohas.mjs "<dossier Adwaita-for-Steam>\adwaita\css" "<...>\injectors"
+Originaux sauvegardes dans _backup_claude\2026-12-18\adwaita-css-avant-nohas\

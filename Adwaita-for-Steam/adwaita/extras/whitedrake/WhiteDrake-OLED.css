@@ -1,0 +1,33 @@
+@import url("WhiteDrake-Web.css");
+@import url("WhiteDrake-Client.css");
+/*
+ * WhiteDrake OLED - mod perso pour Adwaita-for-Steam (Millennium)
+ * Partie 1 : client Steam (menus, popups, dialogs, cartes) en noir pur
+ * Partie 2 : Steam Store en noir pur
+ * Activation : Millennium > Adwaita > Extras > "WhiteDrake OLED" = yes
+ */
+
+/* ===== Partie 1 : client Steam ===== */
+:root
+{
+    --adw-popover-bg: light-dark(#ffffff, #000000) !important;
+    --adw-popover-border: light-dark(rgba(0, 0, 0, 0.14), #2a2a2a) !important;
+    --adw-dialog-bg: light-dark(#fafafb, #000000) !important;
+    --adw-card-bg: light-dark(#ffffff, #000000) !important;
+    --adw-thumbnail-bg: light-dark(#ffffff, #000000) !important;
+    --adw-banner: #000000 !important;
+}
+body.ContextMenuPopupBody { background-color: var(--adw-popover-bg) !important; }
+::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+
+
+/* Fix clics : dans les reglages Millennium (et autres pages de reglages), un ::before invisible de 46px
+   recouvrait le header -> Store/Library/Community/Profile, fleches, telechargements, amis ne cliquaient plus. */
+.MillenniumSettings::before, .PagedSettingsDialog::before { pointer-events: none !important; }
+
+/* What's New de la Library : cache (l'option d'Adwaita vise d'anciens noms de classes Steam) */
+.txLryFC2Jig-, body.DesktopUI ._17uEBe5Ri8TMsnfELvs8-N { display: none !important; }
+
+/* Page d'un jeu : Adwaita reservait 300px a droite pour sa colonne, mais Steam a renomme la classe
+   de la colonne -> bande noire vide. On rend la largeur : la colonne se colle au bord. */
+body.DesktopUI .CejrUD0B-k8-.Rt1W3uXgXFk- { padding-right: 0 !important; }

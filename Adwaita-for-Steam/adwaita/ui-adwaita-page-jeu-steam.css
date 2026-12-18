@@ -1,0 +1,16 @@
+/* WhiteDrake : Interface = Adwaita, page de jeu Steam de base */
+@import url("base.css");
+@import url("main-sans-page-jeu.css");
+
+/* L'option "Square icons in game details = no" (uncrop-covers) vise l'en-tete Adwaita : on l'annule ici,
+   sinon elle deforme le bloc logo de la page de jeu Steam de base. */
+body.DesktopUI div._2iE-78WxX2Pj4GHbq7YJiA div._1_cYNJSvS6IXs9vLTEYjy5 div._25oBZpa3dUcMw8QAsa2u67 div._2jPMy2QZr8bWi6yrk5ZzHA div._37mmOlZM_8n5yJAG5CHiW7 div._1Id6ZFEUVa5PKEMIvSg4nE
+{
+    height: auto !important;
+    translate: none !important;
+
+    div._1R9r2OBCxAmtuUVrgBEUBw
+    {
+        translate: none !important;
+    }
+}

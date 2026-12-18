@@ -1,0 +1,10 @@
+
+/* ===== Retouches manuelles client ===== */
+/* pages de reglages (Steam Settings, Millennium General/Themes/...) : noir pur */
+.DialogContentTransition, .DialogContent, .PagedSettingsDialog_PageList, .PageListColumn { background: #000 !important; }
+/* Millennium Library Settings (panneau de droite) */
+.MillenniumDesktopSidebar { background: #000 !important; border-left: 1px solid #1a1a1a; }
+.MillenniumDesktopSidebar_Title { background: #000 !important; box-shadow: none !important; border-bottom: 1px solid #1a1a1a; }
+.MillenniumDesktopSidebar_Title::before, .MillenniumDesktopSidebar_Title::after { display: none !important; }
+/* bouton annonces bleu (barre du haut, mode Steam de base) */
+._3pKfin8hHyw-.g6Q-3IUe2mE- { background: #2a2a2a !important; }

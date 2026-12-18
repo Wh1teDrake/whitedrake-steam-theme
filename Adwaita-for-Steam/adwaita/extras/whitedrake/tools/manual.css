@@ -1,0 +1,52 @@
+
+/* ===== Retouches manuelles (images de fond bleues) ===== */
+.page_header_ctn { background: linear-gradient(180deg, #141414 0%, #000 100%) !important; }
+.nav_item.active::after, .nav_item::after { background-color: #8a8a8a !important; }
+/* page d'un jeu : halos bleus (styles inline) -> gris */
+.game_page_background_ctn.game { background-image: radial-gradient(1000px 500px at 23% top, #262626, transparent) !important; }
+.game_background_lighten { background-image: radial-gradient(1000px 153px at 50% top, #1c1c1c, transparent) !important; }
+.game_page_autocollapse_fade { background-image: linear-gradient(to bottom, transparent, #000) !important; }
+/* Community : fond du jeu garde mais en noir & blanc assombri (plus de voile bleu) */
+.apphub_background { background: #000 !important; }   /* full noir (plus leger aussi) */
+/* images de fond bleues Community / Workshop / Discussions / Friends */
+.apphub_CardBG.workshop, .apphub_CardContentType, #BG_top_workshop, .friends_header_bg,
+.group_content.bottomless, .announcement.detailBox { background-image: none !important; }
+.discussionSearchTextContainer { background: #111 !important; border: 1px solid #2a2a2a !important; border-radius: 3px; }
+.primary_panel, .apphub_CardContentMain { background-color: #000 !important; background-blend-mode: luminosity !important; }
+.browseOption.selected, .browseOption.selected::before, .browseOption.selected::after { background-image: none !important; }
+.browseOption.selected { background-color: #222 !important; }
+.app { background-image: none !important; }
+.rightbox_list_selection_background { background: #222 !important; }
+.searchApps { background: #111 !important; }
+/* fonds de page Community en noir OLED */
+body, .headerOverride, .pagecontent, .responsive_page_template_content { background-color: #000 !important; }
+/* Discussions : loupe et icones enveloppe bleues -> gris */
+.discussionSearchTextSubmitImg, .discussions_forumlist_linkoverlay img, .recent_game_discussions_unread_indicator img,
+.forum_topic_unread img, .searchAppImage { filter: grayscale(1) brightness(1.2) !important; }
+.discussionSearchTextContainer::before { background: #222 !important; border-radius: 0 3px 3px 0; }
+.discussions_forum_row img { filter: grayscale(1) brightness(1.2) !important; }
+.home_gift_card_link::before, .home_gift_card_link::after, .home_gift_card_link img { filter: grayscale(1) !important; }
+
+/* ===== v3 (18/12) ===== */
+/* fonds de page : noir pur partout */
+html, html body { background-color: #000 !important; }
+/* footer compact moche en bas a gauche (Community) */
+#footer.compact { display: none !important; }
+/* profils : panneaux gris -> noir OLED */
+.profile_content, .profile_header_bg_texture, .game_info_stats, .profile_customization, .profile_leftcol .profile_customization_block { background: #000 !important; }
+/* screenshots / fichiers perso : barre de filtres (filter by name, select the game, show by) + fonds */
+#BG_top_sharedfiles, #instructions_main_container, .sharedfiles_filters, #sharedfiles_filterbar, .rightDetailsBlock { background: #000 !important; }
+/* pages Hardware (Steam Deck, Controller...) : fond creme -> noir, sections blanches inversees, sections grises -> noir */
+.react_landing_background, .SaleBackground { background-color: #000 !important; }
+.SaleBackground [style*="rgb(255, 255, 255) 0%, rgb(255, 255, 255) 100%"] { filter: invert(1) hue-rotate(180deg); }
+.SaleBackground [style*="rgb(255, 255, 255) 0%, rgb(255, 255, 255) 100%"] :is(img, video, picture, [style*="url("]) { filter: invert(1) hue-rotate(180deg); }
+.SaleBackground [style*="rgb(64, 64, 64) 0%"], .SaleBackground [style*="rgb(35, 39, 44) 0%"], .SaleBackground [style*="rgb(27, 27, 27) 0%"] { background-image: none !important; background-color: #000 !important; }
+[style*="rgb(26, 159, 255) 0%"] { background-image: none !important; background-color: #161616 !important; }
+/* Market : halos -> noir, bandes gris-bleu -> noir (classes hashees, a refaire si Valve les change) */
+html body.Mp6FkxWGdWs-:not(#_), .ehjQMAdlrkI-._6ogph74EeuE-.mMHE23-XFxU-:not(#_), .FNhAUA3fabk-:not(#_), .vPhrHDFfH0U-:not(#_), .MPozSm4qVFY-:not(#_) { background-image: none !important; }
+.P5l1h4VfEfg-._6ogph74EeuE-.mMHE23-XFxU-, .BPTxiJF58z0-.P5l1h4VfEfg- { background-color: #000 !important; }
+/* corps des pages : noir pur (priorite haute) */
+html body:not(#_) { background-color: #000 !important; }
+.FNhAUA3fabk-::before, .FNhAUA3fabk-::after, .ehjQMAdlrkI-._6ogph74EeuE-::before { background: none !important; }
+/* barres de l animation de chargement Steam : bleu -> gris */
+.Bar.Bar1, .Bar.Bar2, .Bar.Bar3 { background-color: #8a8a8a !important; }
