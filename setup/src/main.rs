@@ -12,9 +12,8 @@ type Res<T> = Result<T, Box<dyn std::error::Error>>;
 
 const UA: &str = "whitedrake-adwaita-setup";
 const THEME: &str = "WhiteDrake-Adwaita";
-const THEME_ZIP: &str =
-    "https://github.com/Wh1teDrake/whitedrake-steam-theme/archive/refs/heads/main.zip";
-const THEME_PREFIX: &str = "whitedrake-steam-theme-main/WhiteDrake-Adwaita";
+const REPO: &str = "Wh1teDrake/whitedrake-steam-theme";
+const PROTOCOL: &str = "whitedrake-update";
 
 fn pause() {
     println!("Appuie sur Entrée pour fermer.");
@@ -146,9 +145,44 @@ fn install_millennium(steam: &Path) -> Res<()> {
     Ok(())
 }
 
+/// Dernier commit de la branche main (sert de numero de version du theme).
+fn latest_commit() -> Res<(String, String)> {
+    let c: Value = serde_json::from_slice(&download(&format!(
+        "https://api.github.com/repos/{REPO}/commits/main"
+    ))?)?;
+    let sha = c["sha"].as_str().ok_or("commit introuvable sur GitHub")?.to_string();
+    let msg = c["commit"]["message"].as_str().unwrap_or("").lines().next().unwrap_or("").to_string();
+    Ok((sha, msg))
+}
+
+/// Copie le setup dans %LOCALAPPDATA%\WhiteDrake et enregistre le lien whitedrake-update://
+/// (la notification de mise a jour dans Steam l'ouvre pour relancer ce setup).
+fn register_updater() -> Res<()> {
+    let base = std::env::var("LOCALAPPDATA")?;
+    let dir = PathBuf::from(base).join("WhiteDrake");
+    fs::create_dir_all(&dir)?;
+    let target = dir.join("WhiteDrake-Adwaita-Setup.exe");
+    let me = std::env::current_exe()?;
+    if me != target {
+        fs::copy(&me, &target)?;
+    }
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let (k, _) = hkcu.create_subkey(format!(r"Software\Classes\{PROTOCOL}"))?;
+    k.set_value("", &"URL:WhiteDrake Adwaita Update")?;
+    k.set_value("URL Protocol", &"")?;
+    let (cmd, _) = k.create_subkey(r"shell\open\command")?;
+    cmd.set_value("", &format!("\"{}\" --update", target.display()))?;
+    println!("Mises à jour automatiques activées.");
+    Ok(())
+}
+
 fn install_theme(steam: &Path) -> Res<()> {
+    println!("Recherche de la dernière version...");
+    let (sha, msg) = latest_commit()?;
+    println!("Version {} : {}", &sha[..7], msg);
     println!("Téléchargement du thème...");
-    let zip = download(THEME_ZIP)?;
+    let zip = download(&format!("https://github.com/{REPO}/archive/{sha}.zip"))?;
+    let prefix = format!("whitedrake-steam-theme-{sha}/{THEME}");
     let dir = steam.join("millennium").join("themes").join(THEME);
     if dir.exists() {
         // on vide l'ancien theme, mais on garde les sauvegardes locales (_backup_*)
@@ -165,7 +199,11 @@ fn install_theme(steam: &Path) -> Res<()> {
         }
     }
     fs::create_dir_all(&dir)?;
-    extract(&zip, &dir, Some(THEME_PREFIX))?;
+    extract(&zip, &dir, Some(&prefix))?;
+    fs::write(
+        dir.join("wd-version.json"),
+        serde_json::to_string_pretty(&json!({ "commit": sha, "message": msg }))?,
+    )?;
     println!("Thème installé.");
     Ok(())
 }
@@ -240,6 +278,7 @@ fn run() -> Res<()> {
     }
     install_theme(&steam)?;
     configure(&steam)?;
+    register_updater()?;
     println!("Démarrage de Steam...");
     Command::new("explorer.exe").arg(steam.join("steam.exe")).spawn()?;
     Ok(())

@@ -8,3 +8,4 @@ document.body.classList.add("adw-injected");
 
 import("./sidebar-toggle.js");
 import("./wd-sidebar-hover.js");
+import("./wd-updater.js");
