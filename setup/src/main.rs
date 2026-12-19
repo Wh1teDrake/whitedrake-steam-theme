@@ -9,7 +9,6 @@ use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
 mod common;
-mod updater;
 
 use common::*;
 
@@ -93,8 +92,8 @@ const PLUGIN_LUA: &str = include_str!("../plugin/backend/main.lua");
 const PLUGIN_JS: &str = include_str!("../plugin/index.js");
 pub const PLUGIN_ID: &str = "whitedrake-updater";
 
-/// Installe le plugin Millennium "whitedrake-updater" dans Steam\millennium\plugins, avec une copie
-/// du setup a cote : il ne tourne qu'avec Steam et lance `--update-once` quand on clique "Mettre a jour".
+/// Installe le plugin Millennium "whitedrake-updater" dans Steam\millennium\plugins : il ne tourne qu'avec Steam
+/// et, quand on clique "Mettre a jour", telecharge lui-meme les fichiers changes depuis GitHub (aucun exe lance).
 /// Rien au demarrage de Windows, rien en arriere-plan.
 fn register_updater(steam: &Path) -> Res<()> {
     // ancienne version : arrete l'assistant en fond, retire son demarrage avec Windows et ses fichiers
@@ -119,16 +118,9 @@ fn register_updater(steam: &Path) -> Res<()> {
     fs::write(dir.join("plugin.json"), PLUGIN_JSON)?;
     fs::write(dir.join("backend").join("main.lua"), PLUGIN_LUA)?;
     fs::write(dir.join(".millennium").join("Dist").join("index.js"), PLUGIN_JS)?;
-    let target = dir.join("WhiteDrake-Adwaita-Setup.exe");
-    let me = std::env::current_exe()?;
-    if me != target {
-        fs::copy(&me, &target)?;
-        // fs::copy garde la marque "telecharge d'internet" : sans elle, l'exe lance cache par le plugin
-        // n'est pas retenu par SmartScreen / l'antivirus
-        let mut ads = target.clone().into_os_string();
-        ads.push(":Zone.Identifier");
-        let _ = fs::remove_file(ads);
-    }
+    // ancienne version : le plugin lancait une copie du setup ; maintenant il telecharge lui-meme depuis GitHub
+    let _ = fs::remove_file(dir.join("WhiteDrake-Adwaita-Setup.exe"));
+    let _ = fs::remove_dir_all(dir.join("staging"));
     println!("Mises à jour en un clic activées (plugin Millennium, seulement quand Steam tourne).");
     Ok(())
 }
@@ -220,10 +212,6 @@ fn run() -> Res<()> {
 }
 
 fn main() {
-    if std::env::args().any(|a| a == "--update-once") {
-        updater::update_once();
-        return;
-    }
     match run() {
         Ok(()) => {
             println!("Installation finished!");

@@ -7,4 +7,7 @@ règle la config Millennium (thème actif, options gardées si déjà choisies),
 Compiler : `cargo build --release`
 Résultat : `target\release\WhiteDrake-Adwaita-Setup.exe`
 
-Mode `--updater` : le même exe tourne caché (aucune fenêtre) et écoute sur `127.0.0.1:47821` ; le thème l appelle pour se mettre à jour. Le setup le copie dans `%LOCALAPPDATA%\WhiteDrake`, l ajoute au démarrage Windows (clé Run) et le lance.
+Mises à jour : le setup installe le plugin Millennium `whitedrake-updater` (`plugin/`). Il ne tourne qu'avec Steam.
+Quand on clique « Mettre à jour » dans Steam, il télécharge le dossier du thème depuis GitHub (un zip, via `curl`),
+le décompresse avec `tar` (les deux fournis par Windows) et remplace l'ancien dossier, en gardant les `_backup*`.
+Aucun exe à nous n'est lancé, rien au démarrage de Windows.
