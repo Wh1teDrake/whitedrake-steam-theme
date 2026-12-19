@@ -44,7 +44,10 @@ pub fn find_steam() -> Res<PathBuf> {
 
 pub fn download(url: &str) -> Res<Vec<u8>> {
     // curl.exe est fourni avec Windows 10/11 (TLS via Schannel).
-    let out = nocon(Command::new("curl.exe").args(["-L", "-sS", "-f", "-A", UA, url]))
+    // timeouts : sans eux, un reseau qui rame bloque la mise a jour pour toujours
+    let out = nocon(Command::new("curl.exe").args([
+        "-L", "-sS", "-f", "--connect-timeout", "15", "--max-time", "120", "-A", UA, url,
+    ]))
         .output()?;
     if !out.status.success() {
         return Err(format!("téléchargement échoué : {}", String::from_utf8_lossy(&out.stderr).trim()).into());

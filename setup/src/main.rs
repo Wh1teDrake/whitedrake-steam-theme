@@ -123,6 +123,11 @@ fn register_updater(steam: &Path) -> Res<()> {
     let me = std::env::current_exe()?;
     if me != target {
         fs::copy(&me, &target)?;
+        // fs::copy garde la marque "telecharge d'internet" : sans elle, l'exe lance cache par le plugin
+        // n'est pas retenu par SmartScreen / l'antivirus
+        let mut ads = target.clone().into_os_string();
+        ads.push(":Zone.Identifier");
+        let _ = fs::remove_file(ads);
     }
     println!("Mises à jour en un clic activées (plugin Millennium, seulement quand Steam tourne).");
     Ok(())

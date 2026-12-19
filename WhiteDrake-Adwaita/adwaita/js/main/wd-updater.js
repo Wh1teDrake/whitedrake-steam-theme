@@ -45,7 +45,11 @@ function show(sha, msg) {
         msgEl.textContent = "Installation de la mise à jour..."; btns.style.display = "none";
         try {
             // plugin Millennium "whitedrake-updater" (installe par le setup, ne tourne qu'avec Steam)
-            const raw = await window.opener.Millennium.callServerMethod("whitedrake-updater", "wd_update");
+            // 90 s max : sans reponse (reseau, antivirus qui retient l'exe...), on passe au setup au lieu de rester bloque
+            const raw = await Promise.race([
+                window.opener.Millennium.callServerMethod("whitedrake-updater", "wd_update"),
+                new Promise((_, no) => setTimeout(() => no(new Error("pas de reponse apres 90 s")), 90000)),
+            ]);
             const r = typeof raw === "string" ? JSON.parse(raw) : raw;
             if (!r.ok) throw new Error(r.error || "echec");
             // meme dialogue que Millennium ("Restart Required" / "Restart Now") puis rechargement de l'UI comme lui
@@ -66,7 +70,8 @@ function show(sha, msg) {
             btns.querySelector(".wd-u-go").onclick = () => SteamClient.Browser.RestartJSContext();
             btns.querySelector(".wd-u-later").onclick = () => t.remove();
         } catch (e) {
-            // assistant absent : on telecharge le setup via le navigateur
+            // assistant absent, en erreur ou trop long : on telecharge le setup via le navigateur
+            console.warn("WhiteDrake updater:", e);
             SteamClient.System.OpenInSystemBrowser(`https://github.com/${REPO}/releases/latest/download/WhiteDrake-Adwaita-Setup.exe`);
             msgEl.textContent = "Le setup se télécharge dans ton navigateur : ouvre-le pour mettre à jour.";
             btns.innerHTML = '<button class="wd-u-later">OK</button>'; btns.style.display = "";
