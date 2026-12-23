@@ -50,3 +50,7 @@ html body:not(#_) { background-color: #000 !important; }
 .FNhAUA3fabk-::before, .FNhAUA3fabk-::after, .ehjQMAdlrkI-._6ogph74EeuE-::before { background: none !important; }
 /* barres de l animation de chargement Steam : bleu -> gris */
 .Bar.Bar1, .Bar.Bar2, .Bar.Bar3 { background-color: #8a8a8a !important; }
+/* profils Midnight / Dark Mode : full noir */
+body.profile_page.MidnightTheme, body.profile_page.DarkModeTheme { --gradient-left:#000!important; --gradient-right:#000!important; --gradient-background:#000!important; --gradient-background-left:#000!important; --gradient-background-right:#000!important; --color-showcase-header:#000!important; --gradient-showcase-header-left:#000!important; }
+/* cadre d'avatar : pas de fond gris "en ligne" dessus, sinon il cache l'avatar */
+html body :is(.profile_avatar_frame,.avatar_frame,#_) img { background: transparent !important; }
